@@ -8,6 +8,6 @@
 *.hex
 # simulation
 *.vcd
-a.out
+*.out
 .DS_Store
 delay.txt

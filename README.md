@@ -10,7 +10,7 @@ Running a RISC-V CPU on a **UPduino v3.0** (iCE40UP5K FPGA), built step by step.
 | [1](level1_SystemOnChip/) | Run a RISC-V CPU (PicoRV32) with RAM and an LED ([report](level1_SystemOnChip/RECAP.md))           |
 | [2](level2_icebram/)      | Update the CPU's program without rebuilding the hardware ([report](level2_icebram/RECAP.md))       |
 | [3](level3_fibonacci/)    | Run a real algorithm (Fibonacci) and check the results ([report](level3_fibonacci/RECAP.md))       |
-| 4                         | Send text from the CPU to the PC over UART                                                         |
+| [4](level4_uart/)         | Send text from the CPU to the PC over UART ([report](level4_uart/RECAP.md))                        |
 | 5                         | Control the CPU from the PC and measure performance in clock cycles                                |
 
 ### Extensions

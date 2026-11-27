@@ -15,7 +15,7 @@ jobs:
       - name: Run simulations for all levels
         run: |
           set -o pipefail
-          for level in level1_SystemOnChip level2_icebram level3_fibonacci; do
+          for level in level1_SystemOnChip level2_icebram level3_fibonacci level4_uart; do
             make -C "$level" sim CROSS=riscv64-unknown-elf- | tee "$level.log"
             grep -q "^PASS" "$level.log"
           done
