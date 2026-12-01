@@ -12,10 +12,5 @@ jobs:
       - name: Install simulation and RISC-V toolchain
         run: sudo apt-get update && sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
 
-      - name: Run simulations for all levels
-        run: |
-          set -o pipefail
-          for level in level1_SystemOnChip level2_icebram level3_fibonacci level4_uart; do
-            make -C "$level" sim CROSS=riscv64-unknown-elf- | tee "$level.log"
-            grep -q "^PASS" "$level.log"
-          done
+      - name: Run every test on our core
+        run: make test CROSS=riscv64-unknown-elf-

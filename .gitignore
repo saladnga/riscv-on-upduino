@@ -2,12 +2,18 @@
 *.json
 *.asc
 *.bin
+
 # RISC-V build outputs
 *.o
 *.elf
 *.hex
+
+# build outputs of the main Makefile
+/build
+
 # simulation
 *.vcd
 *.out
 .DS_Store
 delay.txt
+docs/GLOSSARY.md
