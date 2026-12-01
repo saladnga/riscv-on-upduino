@@ -11,6 +11,14 @@ sim: DELAY = 10
 flash: DELAY = 300000
 FW = firmware
 
+# CPU for make sim: core (our own, from level5_core) or picorv32 (fallback)
+CPU ?= core
+ifeq ($(CPU),core)
+CPU_FILE = ../level5_core/core.v
+else
+CPU_FILE = picorv32.v
+endif
+
 PCF = ../common/upduino.pcf
 RTL = top.v soc.v picorv32.v uart_tx.v
 
@@ -66,10 +74,10 @@ clean:
 	rm -f $(FW)/*.elf $(FW)/*.bin $(FW)/*.hex $(FW)/*.o $(FW)/delay.txt top.json top.asc top.bin a.out soc.vcd top_fw.asc uart_tx_tb.out uart_tx.vcd
 
 # make sim: Run the self-checking testbench (uart_tx then SoC)
-sim: $(FW)/firmware.hex soc_tb.v soc.v picorv32.v uart_tx_tb.v uart_tx.v
+sim: $(FW)/firmware.hex soc_tb.v soc.v $(CPU_FILE) uart_tx_tb.v uart_tx.v
 	iverilog -o uart_tx_tb.out uart_tx_tb.v uart_tx.v
 	vvp uart_tx_tb.out
-	iverilog soc_tb.v soc.v picorv32.v uart_tx.v
+	iverilog -DCPU=$(CPU) soc_tb.v soc.v $(CPU_FILE) uart_tx.v
 	vvp a.out
 
 .PHONY: dump clean sim flash FORCE

@@ -3,6 +3,10 @@
 // to the right one by its address.
 
 `default_nettype none
+// Which CPU to build: picorv32 unless the Makefile passes -DCPU=core
+`ifndef CPU
+`define CPU picorv32
+`endif
 
 module soc #(
     parameter FIRMWARE = "firmware/firmware.hex"
@@ -39,7 +43,7 @@ module soc #(
     end
 
     // CPU: starts executing at address 0
-    picorv32 #(.PROGADDR_RESET(RAM_ADDR)) cpu (
+    `CPU #(.PROGADDR_RESET(RAM_ADDR)) cpu (
         .clk(clk),
         .resetn(resetn),
         .mem_valid(mem_valid),
