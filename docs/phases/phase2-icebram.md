@@ -1,6 +1,6 @@
 # Level 2 Report: Update the Firmware Without Rebuilding the Hardware
 
-**Board:** UPduino v3.0 (iCE40UP5K) 
+**Board:** UPduino v3.1 (iCE40UP5K) 
 **CPU:**  [`rtl/core.v`](../../rtl/core.v) 
 **Builds on:** [SoC](phase1-soc.md)
 

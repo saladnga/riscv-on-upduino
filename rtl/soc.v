@@ -1,5 +1,5 @@
 // This file builds a tiny computer by connecting a RISC-V CPU
-// (our own core, or PicoRV32) to an 8 KB RAM, an LED and UART, and sorting each memory request
+// (own core, or PicoRV32) to an 8 KB RAM, an LED and UART, and sorting each memory request
 // to the right one by its address.
 
 `default_nettype none

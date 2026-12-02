@@ -48,7 +48,7 @@ build/tests/%.elf: sim/core/tests/%.S firmware/sections.lds
 	mkdir -p $(@D)
 	$(CROSS)gcc $(CFLAGS) -T firmware/sections.lds $< -o $@
 
-# riscv-tests: rv32ui/name.S -> .elf, built with our test environment (sim/riscv-tests/riscv_test.h)
+# riscv-tests: rv32ui/name.S -> .elf, built with own test environment (sim/riscv-tests/riscv_test.h)
 build/riscv-tests/%.elf: $(RVT)/rv32ui/%.S sim/riscv-tests/riscv_test.h firmware/sections.lds
 	mkdir -p $(@D)
 	$(CROSS)gcc $(CFLAGS) -Isim/riscv-tests -I$(RVT)/macros/scalar -T firmware/sections.lds $< -o $@

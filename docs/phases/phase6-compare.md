@@ -1,7 +1,7 @@
 # Phase 6 Report: Own Core on the Board, Compared with PicoRV32
 
 **Board:** UPduino v3.1 (iCE40UP5K)
-**CPU:** our own, [`rtl/core.v`](../../rtl/core.v)
+**CPU:** [`rtl/core.v`](../../rtl/core.v)
 **Builds on:** [Phase 5](phase5-core.md)
 
 ## Summary

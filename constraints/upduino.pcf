@@ -1,4 +1,4 @@
-# Upduino v3.0 pins used by this project
+# UPduino v3.1 pins used by this project
 
 # RGB LED: dedicated driver pins
 set_io -nowarn led_green 39

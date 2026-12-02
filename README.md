@@ -1,6 +1,6 @@
 # RISC-V on UPduino
 
-A RISC-V computer on a **UPduino v3.0** (iCE40UP5K FPGA): our own RV32I CPU, 8 KB RAM, an RGB LED and a UART, with self-checking simulations for every part. [PicoRV32](https://github.com/YosysHQ/picorv32) is kept as a reference to compare performance against.
+A RISC-V computer on a **UPduino v3.1** (iCE40UP5K FPGA): own RV32I CPU, 8 KB RAM, an RGB LED and a UART, with self-checking simulations for every part. [PicoRV32](https://github.com/YosysHQ/picorv32) is kept as a reference to compare performance against.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ flowchart TB
 
 | Folder             | What is in it                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rtl/`             | The hardware: `core.v` (our CPU), `soc.v` (CPU + RAM + LED + UART), `uart_tx.v`, `top.v` (board pins, clock, reset)                               |
+| `rtl/`             | The hardware: `core.v` (own core), `soc.v` (CPU + RAM + LED + UART), `uart_tx.v`, `top.v` (board pins, clock, reset)                               |
 | `firmware/`        | Programs for the CPU, one folder each (`led-blink`, `fibonacci-arithmetic`, `uart`), shared `start.S` and `sections.lds`                          |
 | `sim/`             | Self-checking testbenches: one per program, `uart_tx_tb.v`, the core unit tests in `sim/core/`, and the riscv-tests runner in `sim/riscv-tests/`  |
 | `constraints/`     | `upduino.pcf` and the pin map                                                                                                                     |
@@ -63,7 +63,7 @@ Own core is the only CPU used by default. To compare against PicoRV32, add `CPU=
 | 2     | Update the program without rebuilding the hardware ([report](docs/phases/phase2-icebram.md))       |
 | 3     | Run a real algorithm (Fibonacci) and check the results ([report](docs/phases/phase3-fibonacci.md)) |
 | 4     | Send text from the CPU to the PC over UART ([report](docs/phases/phase4-uart.md))                  |
-| 5     | Build our own RV32I core and run every program on it ([report](docs/phases/phase5-core.md))        |
+| 5     | Build own RV32I core and run every program on it ([report](docs/phases/phase5-core.md))            |
 | 6     | Run own core on the board; compare with PicoRV32 ([report](docs/phases/phase6-compare.md))         |
 | 7     | Pass the official riscv-tests (rv32ui) on own core ([report](docs/phases/phase7-riscv-tests.md))   |
 

@@ -14,5 +14,5 @@ jobs:
       - name: Install simulation and RISC-V toolchain
         run: sudo apt-get update && sudo apt-get install -y iverilog gcc-riscv64-unknown-elf
 
-      - name: Run every test on our core
+      - name: Run every test on own core
         run: make test CROSS=riscv64-unknown-elf-

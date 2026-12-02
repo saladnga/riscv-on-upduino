@@ -1,6 +1,6 @@
 # Level 3 Report: Fibonacci, Checked Against a Golden Model
 
-**Board:** UPduino v3.0 (iCE40UP5K)
+**Board:** UPduino v3.1 (iCE40UP5K)
 **CPU:** [`rtl/core.v`](../../rtl/core.v)
 **Builds on:** [Phase 2](phase2-icebram.md)
 

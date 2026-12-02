@@ -1,7 +1,7 @@
-# Phase 5 Report: Our Own RV32I Core
+# Phase 5 Report: Own RV32I Core
 
-**Board:** UPduino v3.0 (iCE40UP5K) 
-**CPU:** our own, [`rtl/core.v`](../../rtl/core.v)
+**Board:** UPduino v3.1 (iCE40UP5K) 
+**CPU:** [`rtl/core.v`](../../rtl/core.v)
 **Builds on:** [Phase 4](phase4-uart.md)
 
 ## Summary
