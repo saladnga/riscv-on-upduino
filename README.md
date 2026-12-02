@@ -38,13 +38,13 @@ flowchart TB
 ## Usage
 
 ```sh
-make test                            # every test: UART, core unit tests, every program on our core
+make test                            # every test: UART, core unit tests, every program on own core
 make sim PROG=fibonacci-arithmetic   # one program in simulation (led-blink, fibonacci-arithmetic, uart)
 make core_test TEST=store            # one core unit test (sim/core/tests/*.S)
 make flash PROG=uart                 # build and program the board (UART output: 115200 baud)
 ```
 
-Our core is the only CPU used by default. To compare against PicoRV32, add `CPU=picorv32` to `make sim`, `make programs` or `make flash`.
+Own core is the only CPU used by default. To compare against PicoRV32, add `CPU=picorv32` to `make sim`, `make programs` or `make flash`.
 
 ## Phases
 
@@ -56,7 +56,7 @@ Our core is the only CPU used by default. To compare against PicoRV32, add `CPU=
 | 3     | Run a real algorithm (Fibonacci) and check the results ([report](docs/phases/phase3-fibonacci.md)) |
 | 4     | Send text from the CPU to the PC over UART ([report](docs/phases/phase4-uart.md))                  |
 | 5     | Build our own RV32I core and run every program on it ([report](docs/phases/phase5-core.md))        |
-| 6     | Run our core on the board; compare size and speed with PicoRV32                                    |
+| 6     | Run own core on the board; compare with PicoRV32 ([report](docs/phases/phase6-compare.md))         |
 | 7     | Official RISC-V compliance tests; CoreMark and Dhrystone                                           |
 
 ## Tools

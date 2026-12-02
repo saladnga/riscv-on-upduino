@@ -95,7 +95,7 @@ Hello from RISC-V!
 
 - The red LED toggles once per message.
 - If `screen` shows nothing after flashing, unplug and replug the USB cable. The FTDI chip is shared between `iceprog` and the serial port.
-- Close `screen` before the next `make flash`.
+- **After using `screen`, unplug and replug the USB cable before the next `make flash`.** Closing `screen` alone can leave the USB chip (FT232H, one channel for both the serial port and the flash programmer) stuck, and `iceprog` then hangs after `erase 64kB sector at 0x000000..`. Signs: `cdone: high` right after `reset..`, or a `flash ID` that is not `0xEF 0x40 0x16 0x00`. Fix: `Ctrl-C`, unplug and replug, flash again.
 
 ## Verification
 
@@ -113,4 +113,4 @@ make flash PROG=uart          # build and program the board
 screen /dev/cu.usbserial-1430 115200    # watch the output
 ```
 
-To stop `screen`, press `Ctrl-K`, then `y`. Always close it before the next `make flash`, because both use the same USB chip.
+To stop `screen`, press `Ctrl-K`, then `y`. Before the next `make flash`, close it and unplug/replug the USB cable, because both use the same USB chip.
