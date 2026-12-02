@@ -25,6 +25,11 @@ TEST ?= fetch
 PROGS = led-blink fibonacci-arithmetic uart
 TESTS = fetch decode regs alu jump branch upper load store
 PCF = constraints/upduino.pcf
+
+# riscv-tests: every rv32ui test except fence_i (needs Zifencei) and ma_data (misaligned access, not supported)
+RVT = third_party/riscv-tests/isa
+RV_TESTS = add addi and andi auipc beq bge bgeu blt bltu bne jal jalr lb lbu ld_st lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori
+
 RTL = rtl/top.v rtl/soc.v rtl/uart_tx.v $(CPU_V)
 FW = firmware/start.S firmware/sections.lds
 
@@ -42,6 +47,12 @@ build/board/%.elf: firmware/%/main.c $(FW)
 build/tests/%.elf: sim/core/tests/%.S firmware/sections.lds
 	mkdir -p $(@D)
 	$(CROSS)gcc $(CFLAGS) -T firmware/sections.lds $< -o $@
+
+# riscv-tests: rv32ui/name.S -> .elf, built with our test environment (sim/riscv-tests/riscv_test.h)
+build/riscv-tests/%.elf: $(RVT)/rv32ui/%.S sim/riscv-tests/riscv_test.h firmware/sections.lds
+	mkdir -p $(@D)
+	$(CROSS)gcc $(CFLAGS) -Isim/riscv-tests -I$(RVT)/macros/scalar -T firmware/sections.lds $< -o $@
+
 
 %.hex: %.elf
 	$(CROSS)objcopy -O binary $< $*.bin
@@ -67,10 +78,17 @@ core_test: build/tests/$(TEST).hex
 core_tests:
 	for t in $(TESTS); do $(MAKE) core_test TEST=$$t || exit 1; done
 
+riscv_test: build/riscv-tests/$(TEST).hex
+	iverilog -o build/riscv-tests/riscv_tb.out sim/riscv-tests/riscv_tb.v sim/core/test_soc.v rtl/core.v
+	vvp -N build/riscv-tests/riscv_tb.out +hex=build/riscv-tests/$(TEST).hex
+
+riscv_tests:
+	for t in $(RV_TESTS); do $(MAKE) riscv_test TEST=$$t || exit 1; done
+
 programs:
 	for p in $(PROGS); do $(MAKE) sim PROG=$$p CPU=$(CPU) || exit 1; done
 
-test: uart_test core_tests programs
+test: uart_test core_tests riscv_tests programs
 
 dump: build/sim/$(PROG).elf
 	$(CROSS)objdump -d $<
@@ -101,4 +119,4 @@ flash: build/$(CPU)/$(PROG).bin
 clean:
 	rm -rf build
 
-.PHONY: sim uart_test core_test core_tests programs test dump dump_test flash clean
+.PHONY: sim uart_test core_test core_tests programs test dump dump_test flash clean riscv_test riscv_tests

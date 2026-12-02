@@ -29,18 +29,26 @@ flowchart TB
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `rtl/`             | The hardware: `core.v` (our CPU), `soc.v` (CPU + RAM + LED + UART), `uart_tx.v`, `top.v` (board pins, clock, reset)                               |
 | `firmware/`        | Programs for the CPU, one folder each (`led-blink`, `fibonacci-arithmetic`, `uart`), shared `start.S` and `sections.lds`                          |
-| `sim/`             | Self-checking testbenches: one per program, `uart_tx_tb.v`, and the core unit tests in `sim/core/`                                                |
+| `sim/`             | Self-checking testbenches: one per program, `uart_tx_tb.v`, the core unit tests in `sim/core/`, and the riscv-tests runner in `sim/riscv-tests/`  |
 | `constraints/`     | `upduino.pcf` and the pin map                                                                                                                     |
 | `fpga-led-basics/` | LED designs without a CPU (blink to PWM breathing)                                                                                                |
 | `docs/`            | One report per phase in `docs/phases/`                                                                                                            |
-| `third_party/`     | `picorv32.v`, used only as a baseline when comparing performance                                                                                  |
+| `third_party/`     | `picorv32.v`, used only as a baseline when comparing performance; [riscv-tests](https://github.com/riscv-software-src/riscv-tests) (git submodule) |
 
 ## Usage
 
+Clone with the riscv-tests submodule:
+
 ```sh
-make test                            # every test: UART, core unit tests, every program on own core
+git clone --recursive https://github.com/saladnga/riscv-on-upduino.git
+git submodule update --init          # if the repo was cloned without --recursive
+```
+
+```sh
+make test                            # every test: UART, core unit tests, riscv-tests, every program on own core
 make sim PROG=fibonacci-arithmetic   # one program in simulation (led-blink, fibonacci-arithmetic, uart)
 make core_test TEST=store            # one core unit test (sim/core/tests/*.S)
+make riscv_tests                     # the 40 rv32ui tests from riscv-tests (make riscv_test TEST=add for one)
 make flash PROG=uart                 # build and program the board (UART output: 115200 baud)
 ```
 
@@ -57,7 +65,7 @@ Own core is the only CPU used by default. To compare against PicoRV32, add `CPU=
 | 4     | Send text from the CPU to the PC over UART ([report](docs/phases/phase4-uart.md))                  |
 | 5     | Build our own RV32I core and run every program on it ([report](docs/phases/phase5-core.md))        |
 | 6     | Run own core on the board; compare with PicoRV32 ([report](docs/phases/phase6-compare.md))         |
-| 7     | Official RISC-V compliance tests; CoreMark and Dhrystone                                           |
+| 7     | Pass the official riscv-tests (rv32ui) on own core ([report](docs/phases/phase7-riscv-tests.md))   |
 
 ## Tools
 

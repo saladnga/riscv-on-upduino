@@ -20,15 +20,18 @@ module core #(
 );
     // ---------------------------------------------------------------------------- //
     // 1. Program counter and current instruction                                   //
-    //   (PC = address of the instruction being executed; instr = its 32 bits.)     //
+    // - (PC = address of the instruction being executed; instr = its 32 bits.)     //
     // ---------------------------------------------------------------------------- //
     reg [31:0] PC;
     reg [31:0] instr;
 
-    // ------------------------------------------------------------------------------------------------ //
-    // 2. Decoder
-    // The 7 low bits (opcode) say which of the 11 instruction types it is (isALUreg, isALUimm, isBranch, isJALR, isJAL, isAUIPC, isLUI, isLoad, isStore, isFENCE, isSYSTEM). rs1Id, rs2Id, rdId say which registers; funct3 / funct7 say which operation. The immediate is rebuilt and sign-extended according to the format: Iimm, Simm, Bimm, Uimm, Jimm.
-    //------------------------------------------------------------------------------------------------- //
+    // ---------------------------------------------------------------------------------------------------- //
+    // 2. Decoder                                                                                           //
+    // - The 7 low bits (opcode) say which of the 11 instruction types it is (isALUreg, isALUimm, isBranch, // 
+    // isJALR, isJAL, isAUIPC, isLUI, isLoad, isStore, isFENCE, isSYSTEM). rs1Id, rs2Id, rdId say which     //
+    // registers; funct3 / funct7 say which operation. The immediate is rebuilt and sign-extended           //
+    // according to the format: Iimm, Simm, Bimm, Uimm, Jimm.                                               //
+    //----------------------------------------------------------------------------------------------------- //
     // Instruction word, R-type (e.g. add x3, x1, x2):
     //
     //  31      25 24   20 19   15 14  12 11    7 6       0
@@ -37,12 +40,12 @@ module core #(
     // |  7 bits  | 5 bits| 5 bits|3 bits| 5 bits| 7 bits  |
     // +----------+-------+-------+------+-------+---------+
     //
-    // opcode   which type of instruction (isALUreg, isLoad, ...)
-    // rd       destination register: where the result goes
-    // funct3   which operation inside that type (add, xor, ...)
-    // rs1      source register 1
-    // rs2      source register 2
-    // funct7   extra operation bits; only bit 30 is used (ADD/SUB, SRL/SRA)
+    // opcode: which type of instruction (isALUreg, isLoad, ...)
+    // rd: destination register: where the result goes
+    // funct3: which operation inside that type (add, xor, ...)
+    // rs1: source register 1
+    // rs2: source register 2
+    // funct7: extra operation bits; only bit 30 is used (ADD/SUB, SRL/SRA)
 
     // Instruction type: the 7 low bits (opcode)
     // ALU registers: rd <= rs1 OP rs2 (add, sub, and, or, xor, sll, srl, sra, slt, sltu)
@@ -135,10 +138,10 @@ module core #(
     // +------------------------------+-------+--------+
     wire [31:0] Uimm = {instr[31], instr[30:12], {12{1'b0}}};
 
-    // ---------------------------------------------------------------------------
-    // 3. Register bank
-    // - 32 registers x0..x31; x0 always reads 0. rs1 and rs2 hold the two source values, read in FETCH_REGS.
-    // ---------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------- //
+    // 3. Register bank                                                                                      //
+    // - 32 registers x0..x31; x0 always reads 0. rs1 and rs2 hold the two source values, read in FETCH_REGS.//
+    // ------------------------------------------------------------------------------------------------------//
 
     // 32 registers of 32 bits: RegisterBank[n] is register xn
     reg [31:0] RegisterBank [0:31];
@@ -155,11 +158,12 @@ module core #(
         end
     end
 
-    // ---------------------------------------------------------------------
-    // 4. ALU
-    // - aluOut = rs1 OP rs2 (register form) or rs1 OP Iimm (immediate form).
-    // - funct3 picks the operation. Bit 30 picks SUB (register form only) and SRA / SRAI (both forms). Shift amount = low 5 bits.
-    // ---------------------------------------------------------------------
+    // ------------------------------------------------------------------------- //
+    // 4. ALU                                                                    //
+    // - aluOut = rs1 OP rs2 (register form) or rs1 OP Iimm (immediate form).    //
+    // - funct3 picks the operation. Bit 30 picks SUB (register form only) and   //
+    // SRA / SRAI (both forms). Shift amount = low 5 bits.                       //
+    // ------------------------------------------------------------------------- //
 
     // ALU inputs: the first is always rs1; the second is rs2 (register form, add x3, x1, x2) or the immediate (immediate form, addi x3, x1, 5)
     wire [31:0] aluIn1 = rs1;
@@ -198,10 +202,10 @@ module core #(
         endcase
     end
 
-    // ------------------------------------------------------------------------------------------- //
-    // 5. Branch test
-    // - TakeBranch = 1 when the branch condition holds: BEQ, BNE, BLT, BGE, BLTU, BGEU (picked by funct3).
-    // ------------------------------------------------------------------------------------------- //
+    // ---------------------------------------------------------------------------------------------------- //
+    // 5. Branch test                                                                                       //
+    // - TakeBranch = 1 when the branch condition holds: BEQ, BNE, BLT, BGE, BLTU, BGEU (picked by funct3). //
+    // ---------------------------------------------------------------------------------------------------- //
     
     // takeBranch = 1 when the branch condition holds (funct3 picks the comparison)
     //   funct3 | instruction | condition
@@ -237,11 +241,12 @@ module core #(
                          isJALR ? {jalrTarget[31:1], 1'b0} :
                          PC + 4;
 
-    // ----------------------------------------------------------------------------------------------- //
-    // 7. Write-back
-    // - The value written into rd: the ALU result, PC + 4 (JAL / JALR), Uimm (LUI), PC + Uimm (AUIPC), or the loaded data (loads).
-    // - Never written when rd is x0.
-    // ----------------------------------------------------------------------------------------------- //
+    // ------------------------------------------------------------------------------------------------ //
+    // 7. Write-back                                                                                    //
+    // - The value written into rd: the ALU result, PC + 4 (JAL / JALR), Uimm (LUI), PC + Uimm (AUIPC), // 
+    // or the loaded data (loads).                                                                      //
+    // - Never written when rd is x0.                                                                   //
+    // ------------------------------------------------------------------------------------------------ //
 
     // ALU instructions write the ALU results; JAL / JALR write the return address PC + 4
     wire [31:0] writeBackData = (isJAL || isJALR) ? (PC + 4) : 
@@ -251,12 +256,13 @@ module core #(
     wire writeBackEn = isALUreg || isALUimm || isJAL || isJALR || isLUI || isAUIPC;
 
 
-    // ------------------------------------------------------------------------------------------------ //
-    // 8. Load and store
-    // - Address = rs1 + Iimm (load) or rs1 + Simm (store).
-    // - Load: pick the byte / halfword from the word and sign- or zero-extend it (LB, LH, LW, LBU, LHU).
-    // - Store: move the data to the right byte position and set mem_wstrb so only those bytes are written (SB, SH, SW).
-    // ------------------------------------------------------------------------------------------------ //
+    // -------------------------------------------------------------------------------------------------- //
+    // 8. Load and store                                                                                  //
+    // - Address = rs1 + Iimm (load) or rs1 + Simm (store).                                               //
+    // - Load: pick the byte / halfword from the word and sign- or zero-extend it (LB, LH, LW, LBU, LHU). //
+    // - Store: move the data to the right byte position and set mem_wstrb so only those bytes            //
+    // are written (SB, SH, SW).                                                                          //
+    // -------------------------------------------------------------------------------------------------- //
 
     // Address of the data: rs1 + Iimm for loads (lw x1, 8(x2) -> x2 + 8), rs1 + Simm for stores
     wire [31:0] loadstoreAddr = rs1 + (isStore ? Simm : Iimm);
@@ -294,11 +300,12 @@ module core #(
                            4'b1111;
 
     // ----------------------------------------------------------------------------------------------- //
-    // 9. State machine
-    // - FETCH_INSTR -> WAIT_INSTR -> FETCH_REGS -> EXECUTE -> back to FETCH_INSTR. Loads go EXECUTE -> LOAD -> WAIT_DATA; stores go EXECUTE -> STORE -> WAIT_DATA. 
-    // - Each WAIT holds mem_valid until mem_ready.
-    // - On reset: PC = PROGADDR_RESET, mem_valid = 0, state = FETCH_INSTR.
-    // - EBREAK and ECALL (isSYSTEM) stop the CPU; FENCE does nothing.
+    // 9. State machine                                                                                //
+    // - FETCH_INSTR -> WAIT_INSTR -> FETCH_REGS -> EXECUTE -> back to FETCH_INSTR.                    //
+    // - Loads go EXECUTE -> LOAD -> WAIT_DATA; stores go EXECUTE -> STORE -> WAIT_DATA.               //
+    // - Each WAIT holds mem_valid until mem_ready.                                                    //
+    // - On reset: PC = PROGADDR_RESET, mem_valid = 0, state = FETCH_INSTR.                            //
+    // - EBREAK and ECALL (isSYSTEM) stop the CPU, FENCE does nothing.                                 //
     // ----------------------------------------------------------------------------------------------- //
     localparam FETCH_INSTR = 0;
     localparam WAIT_INSTR = 1;
