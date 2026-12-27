@@ -12,7 +12,7 @@
 # CPU = core - RV32I core built from scratch by default (rtl/core.v)
 
 CROSS = riscv-none-elf-
-CFLAGS = -march=rv32i -mabi=ilp32 -O2 -nostdlib -ffreestanding
+CFLAGS = -march=rv32i_zicsr_zifencei -mabi=ilp32 -O2 -nostdlib -ffreestanding
 PROG ?= uart
 
 CPU ?= core
@@ -22,13 +22,15 @@ CPU_V = third_party/picorv32.v
 endif
 
 TEST ?= fetch
-PROGS = led-blink fibonacci-arithmetic uart
-TESTS = fetch decode regs alu jump branch upper load store
+PROGS = led-blink fibonacci-arithmetic uart traps
+TESTS = fetch decode regs alu jump branch upper load store csr illegal system trap misalign
 PCF = constraints/upduino.pcf
 
-# riscv-tests: every rv32ui test except fence_i (needs Zifencei) and ma_data (misaligned access, not supported)
+# riscv-tests: every rv32ui test except ma_data (misaligned access, not supported)
+# rv32mi: every machine-mode test except breakpoint (no debug triggers) and pmpaddr (no PMP)
 RVT = third_party/riscv-tests/isa
-RV_TESTS = add addi and andi auipc beq bge bgeu blt bltu bne jal jalr lb lbu ld_st lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori
+RV_TESTS = add addi and andi auipc beq bge bgeu blt bltu bne jal jalr lb lbu ld_st lh lhu lui lw or ori sb sh simple sll slli slt slti sltiu sltu sra srai srl srli st_ld sub sw xor xori fence_i
+MI_TESTS = csr mcsr scall sbreak illegal shamt ma_addr lw-misaligned lh-misaligned sw-misaligned sh-misaligned ma_fetch zicntr instret_overflow
 
 RTL = rtl/top.v rtl/soc.v rtl/uart_tx.v $(CPU_V)
 FW = firmware/start.S firmware/sections.lds
@@ -48,11 +50,13 @@ build/tests/%.elf: sim/core/tests/%.S firmware/sections.lds
 	mkdir -p $(@D)
 	$(CROSS)gcc $(CFLAGS) -T firmware/sections.lds $< -o $@
 
-# riscv-tests: rv32ui/name.S -> .elf, built with own test environment (sim/riscv-tests/riscv_test.h)
+# riscv-tests: rv32ui/name.S; rv32mi/name.S -> .elf, built with own test environment (sim/riscv-tests/riscv_test.h)
 build/riscv-tests/%.elf: $(RVT)/rv32ui/%.S sim/riscv-tests/riscv_test.h firmware/sections.lds
 	mkdir -p $(@D)
-	$(CROSS)gcc $(CFLAGS) -Isim/riscv-tests -I$(RVT)/macros/scalar -T firmware/sections.lds $< -o $@
-
+	$(CROSS)gcc $(CFLAGS) -Isim/riscv-tests -I$(RVT)/macros/scalar -I$(RVT)/../env -T firmware/sections.lds $< -o $@
+build/riscv-tests/mi-%.elf: $(RVT)/rv32mi/%.S sim/riscv-tests/riscv_test.h firmware/sections.lds
+	mkdir -p $(@D)
+	$(CROSS)gcc $(CFLAGS) -Isim/riscv-tests -I$(RVT)/macros/scalar -I$(RVT)/../env -T firmware/sections.lds $< -o $@
 
 %.hex: %.elf
 	$(CROSS)objcopy -O binary $< $*.bin
@@ -84,6 +88,7 @@ riscv_test: build/riscv-tests/$(TEST).hex
 
 riscv_tests:
 	for t in $(RV_TESTS); do $(MAKE) riscv_test TEST=$$t || exit 1; done
+	for t in $(MI_TESTS); do $(MAKE) riscv_test TEST=mi-$$t || exit 1; done
 
 programs:
 	for p in $(PROGS); do $(MAKE) sim PROG=$$p CPU=$(CPU) || exit 1; done

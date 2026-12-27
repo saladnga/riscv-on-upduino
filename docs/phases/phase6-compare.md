@@ -1,9 +1,5 @@
 # Phase 6 Report: Own Core on the Board, Compared with PicoRV32
 
-**Board:** UPduino v3.1 (iCE40UP5K)
-**CPU:** [`rtl/core.v`](../../rtl/core.v)
-**Builds on:** [Phase 5](phase5-core.md)
-
 ## Summary
 
 - **On the board:** own core runs all three programs. `led-blink` steps through the 8 colors, `fibonacci-arithmetic` shows the 12-value color pattern in a loop, and `uart` prints `Hello from RISC-V!` in `screen`.

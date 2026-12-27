@@ -1,9 +1,5 @@
 # Phase 7 Report: Official RISC-V Tests on Own Core
 
-**Board:** UPduino v3.1 (iCE40UP5K)
-**CPU:** [`rtl/core.v`](../../rtl/core.v)
-**Builds on:** [Phase 6](phase6-compare.md)
-
 ## Summary
 
 Own core passes **all 40 runnable** `rv32ui` **tests** from [riscv-tests](https://github.com/riscv-software-src/riscv-tests), the standard RISC-V test suite from UC Berkeley. The phase 5 unit tests were written manually, so a misunderstanding of an instruction could be in both the test and the core. These tests are written by others from the RISC-V specification.

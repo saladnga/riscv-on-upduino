@@ -1,9 +1,5 @@
 # Level 2 Report: Update the Firmware Without Rebuilding the Hardware
 
-**Board:** UPduino v3.1 (iCE40UP5K) 
-**CPU:**  [`rtl/core.v`](../../rtl/core.v) 
-**Builds on:** [SoC](phase1-soc.md)
-
 ## Summary
 
 In Phase 1, every change to `main.c` re-ran synthesis and place-and-route, even though only the RAM contents changed. Phase 2 splits the build into two paths. The **hardware** is built once with a random placeholder in the RAM. The **firmware** is then swapped into the finished bitstream with `icebram`, without re-synthesis.

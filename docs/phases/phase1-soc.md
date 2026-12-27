@@ -1,6 +1,5 @@
 # Level 1 Report: A RISC-V Computer on the UPduino v3.1
 
-**Board:** UPduino v3.1 (iCE40UP5K)  
 **Toolchain:** `riscv-none-elf-gcc` for firmware · Yosys → nextpnr-ice40 → icepack → iceprog for hardware, Icarus Verilog for simulation
 
 ## Summary

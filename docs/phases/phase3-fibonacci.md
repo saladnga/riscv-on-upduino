@@ -1,9 +1,5 @@
 # Level 3 Report: Fibonacci, Checked Against a Golden Model
 
-**Board:** UPduino v3.1 (iCE40UP5K)
-**CPU:** [`rtl/core.v`](../../rtl/core.v)
-**Builds on:** [Phase 2](phase2-icebram.md)
-
 ## Summary
 
 The CPU computes the first 48 Fibonacci numbers, `fib(0)` to `fib(47)`, in C. A self-checking testbench compares **every 32-bit result** with its own independent model. Level 1 could only check 3 bits (the LED); this level checks real arithmetic.

@@ -1,9 +1,5 @@
 # Phase 5 Report: Own RV32I Core
 
-**Board:** UPduino v3.1 (iCE40UP5K) 
-**CPU:** [`rtl/core.v`](../../rtl/core.v)
-**Builds on:** [Phase 4](phase4-uart.md)
-
 ## Summary
 
 - `rtl/core.v` is a multi-cycle RV32I CPU in one file, made from scratch.
